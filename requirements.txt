@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+streamlit
+pandas
+numpy
+yfinance
+scikit-learn
+plotly
+requests
+# For GenAI placeholder (optional, but good to have)
+openai
+shap
+matplotlib
+groq
+python-dotenv
