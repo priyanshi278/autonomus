@@ -102,3 +102,58 @@ class XAIEngine:
             import traceback
             traceback.print_exc()
             return None
+
+    def get_shap_data(self, current_features_row):
+        """
+        Returns raw SHAP data for API response.
+        """
+        if self.explainer is None:
+            return None
+            
+        try:
+            # Calculate SHAP values for this instance
+            shap_values = self.explainer.shap_values(current_features_row)
+            
+            # Identify the predicted class
+            prediction = self.model.predict(current_features_row)[0]
+            try:
+                class_index = list(self.model.classes_).index(prediction)
+            except (ValueError, IndexError):
+                class_index = 0
+            
+            # Robustly handle SHAP output structure
+            if isinstance(shap_values, list):
+                if class_index < len(shap_values):
+                    shap_val_class = shap_values[class_index]
+                else:
+                    shap_val_class = shap_values[-1]
+            else:
+                shap_val_class = shap_values
+                
+            # Extract values
+            vals = np.array(shap_val_class).reshape(-1)
+            try:
+                vals = vals.astype(float)
+            except Exception:
+                vals = np.zeros(len(self.feature_names))
+                
+            feature_names = self.feature_names
+            
+            # Ensure lengths match
+            if len(vals) != len(feature_names):
+                if len(vals) > len(feature_names):
+                    vals = vals[:len(feature_names)]
+                elif len(vals) < len(feature_names):
+                    vals = np.pad(vals, (0, len(feature_names) - len(vals)), 'constant')
+            
+            return {
+                "feature_names": feature_names,
+                "shap_values": vals.tolist(),
+                "prediction": str(prediction)
+            }
+            
+        except Exception as e:
+            print(f"XAI Engine Error: {e}")
+            import traceback
+            traceback.print_exc()
+            return None

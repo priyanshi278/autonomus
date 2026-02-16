@@ -102,6 +102,10 @@ class Backtester:
                     'Cash_Weight': allocation['Cash']
                 })
                 
+        if not self.results:
+            # Return empty DataFrame with expected columns to avoid KeyError
+            return pd.DataFrame(columns=['Date', 'Value', 'Regime', 'Equity_Weight', 'Bonds_Weight', 'Cash_Weight']).set_index('Date')
+            
         return pd.DataFrame(self.results).set_index('Date')
 
     def calculate_metrics(self, strategy_results):
